@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Приглашение в кино 🎬</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #fff;
+    background: linear-gradient(135deg, #1a0b2e 0%, #2d1b4e 35%, #4a1d5c 70%, #6d2360 100%);
+    background-size: 200% 200%;
+    animation: bgShift 14s ease infinite;
+    position: relative;
+  }
+
+  @keyframes bgShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Мягкие световые пятна на фоне */
+  .glow {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.5;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .glow.g1 { width: 320px; height: 320px; background: #ff5fa2; top: -80px; left: -60px; }
+  .glow.g2 { width: 300px; height: 300px; background: #7b2ff7; bottom: -90px; right: -70px; }
+
+  /* Карточка со стеклом */
+  .card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 440px;
+    padding: 42px 30px 38px;
+    text-align: center;
+    border-radius: 28px;
+    background: rgba(255, 255, 255, 0.09);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255,255,255,0.15);
+  }
+
+  .emojis {
+    font-size: 58px;
+    line-height: 1;
+    display: inline-block;
+    animation: float 3.2s ease-in-out infinite;
+    filter: drop-shadow(0 8px 18px rgba(0,0,0,0.35));
+  }
+
+  @keyframes float {
+    0%   { transform: translateY(0) rotate(-2deg); }
+    50%  { transform: translateY(-14px) rotate(2deg); }
+    100% { transform: translateY(0) rotate(-2deg); }
+  }
+
+  .question {
+    margin-top: 26px;
+    font-size: 25px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.2px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  }
+
+  .subtitle {
+    margin-top: 14px;
+    font-size: 16px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .buttons {
+    margin-top: 34px;
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    align-items: center;
+    min-height: 58px;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+    border-radius: 16px;
+    padding: 15px 30px;
+    color: #fff;
+    outline: none;
+  }
+
+  .btn-yes {
+    background: linear-gradient(135deg, #ff4d94 0%, #ff7eb3 100%);
+    box-shadow: 0 10px 28px rgba(255, 77, 148, 0.45);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .btn-yes:hover {
+    transform: scale(1.09);
+    box-shadow: 0 14px 34px rgba(255, 77, 148, 0.6);
+  }
+  .btn-yes:active { transform: scale(1.02); }
+
+  /* Кнопка "Нет" — будет вынесена в body и станет fixed */
+  .btn-no {
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .btn-no.runaway {
+    position: fixed;
+    z-index: 50;
+    margin: 0;
+    transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                top 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+  }
+
+  /* ==== Финальный экран ==== */
+  .final {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    background: linear-gradient(135deg, #ff4d94 0%, #ff6fae 45%, #ff8ac4 100%);
+    overflow: hidden;
+  }
+  .final.show { display: flex; animation: fadeIn 0.5s ease; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+
+  .final-emoji {
+    font-size: 96px;
+    line-height: 1;
+    animation: pop 0.6s cubic-bezier(0.18, 1.5, 0.5, 1) both;
+    filter: drop-shadow(0 10px 24px rgba(0,0,0,0.25));
+  }
+
+  @keyframes pop {
+    0%   { transform: scale(0); }
+    60%  { transform: scale(1.25); }
+    80%  { transform: scale(0.92); }
+    100% { transform: scale(1); }
+  }
+
+  .final-title {
+    margin-top: 22px;
+    font-size: 34px;
+    font-weight: 800;
+    text-shadow: 0 3px 14px rgba(0,0,0,0.2);
+    animation: fadeIn 0.7s ease 0.15s both;
+  }
+
+  .final-sub {
+    margin-top: 14px;
+    font-size: 21px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.95);
+    animation: fadeIn 0.7s ease 0.3s both;
+  }
+
+  .confetti {
+    position: fixed;
+    top: -20px;
+    z-index: 90;
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  @keyframes confettiFall {
+    0%   { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 1; }
+  }
+
+  /* Адаптив под телефон */
+  @media (max-width: 420px) {
+    .card { padding: 34px 22px 30px; border-radius: 24px; }
+    .emojis { font-size: 50px; }
+    .question { font-size: 22px; }
+    .subtitle { font-size: 15px; }
+    button { font-size: 17px; padding: 14px 26px; }
+    .final-emoji { font-size: 80px; }
+    .final-title { font-size: 28px; }
+    .final-sub { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+
+  <main class="card" id="card">
+    <div class="emojis">🎬🍿</div>
+    <h1 class="question">Ты пойдёшь со мной на фильм «Её личный ад»?</h1>
+    <p class="subtitle">Выбери свой ответ 👇</p>
+    <div class="buttons">
+      <button class="btn-yes" id="yesBtn">Да 💖</button>
+      <button class="btn-no" id="noBtn">Нет</button>
+    </div>
+  </main>
+
+  <!-- Финальный экран -->
+  <section class="final" id="final">
+    <div class="final-emoji">🥰</div>
+    <h2 class="final-title">Ахахахаха 😄</h2>
+    <p class="final-sub">В понедельник после работы 🍿</p>
+  </section>
+
+<script>
+(function () {
+  "use strict";
+
+  var noBtn = document.getElementById("noBtn");
+  var yesBtn = document.getElementById("yesBtn");
+  var finalScreen = document.getElementById("final");
+
+  // Дразнилки по кругу
+  var TEASES = ["Нет", "Точно?", "Подумай ещё", "Уверена?", "Не-а 😏", "Попробуй поймать", "Ну пожалуйста", "Только «Да» 😌"];
+  var teaseIndex = 0;
+
+  var MARGIN = 12;          // отступ от краёв viewport
+  var NEAR_DISTANCE = 90;   // на каком расстоянии курсора кнопка начинает убегать
+  var lastMoveTs = 0;       // троттлинг перемещений
+
+  // Запоминаем исходное место кнопки (рядом с "Да"), пока она ещё в карточке —
+  // это корректные viewport-координаты, замеренные ДО переноса.
+  var startRect = noBtn.getBoundingClientRect();
+
+  // Выносим кнопку "Нет" из карточки прямо в body и делаем её fixed.
+  // Причина: backdrop-filter/blur у карточки создаёт новый containing block,
+  // из-за чего координаты position:fixed считаются относительно карточки,
+  // и кнопка "улетает" за экран. Перенос в body это устраняет.
+  document.body.appendChild(noBtn);
+  noBtn.classList.add("runaway");
+
+  function vw() { return window.innerWidth; }
+  function vh() { return window.innerHeight; }
+
+  function btnW() { return noBtn.offsetWidth; }
+  function btnH() { return noBtn.offsetHeight; }
+
+  function clamp(val, min, max) {
+    return Math.max(min, Math.min(max, val));
+  }
+
+  // Ставим кнопку в стартовую позицию — там же, где она была рядом с "Да".
+  function placeInitial() {
+    setPosition(startRect.left, startRect.top, true);
+  }
+
+  // Устанавливаем позицию с клампингом в пределах экрана.
+  function setPosition(x, y, instant) {
+    var maxX = vw() - btnW() - MARGIN;
+    var maxY = vh() - btnH() - MARGIN;
+    x = clamp(x, MARGIN, Math.max(MARGIN, maxX));
+    y = clamp(y, MARGIN, Math.max(MARGIN, maxY));
+
+    if (instant) {
+      noBtn.style.transition = "none";
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+      // Возвращаем плавность на следующий кадр.
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { noBtn.style.transition = ""; });
+      });
+    } else {
+      noBtn.style.left = x + "px";
+      noBtn.style.top = y + "px";
+    }
+  }
+
+  function currentCenter() {
+    var r = noBtn.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  function nextTease() {
+    teaseIndex = (teaseIndex + 1) % TEASES.length;
+    noBtn.textContent = TEASES[teaseIndex];
+  }
+
+  // Проверяем, что точка (левый-верхний угол) достаточно далеко от курсора.
+  function isSafe(x, y, px, py) {
+    var cx = x + btnW() / 2;
+    var cy = y + btnH() / 2;
+    var dx = cx - px;
+    var dy = cy - py;
+    return (dx * dx + dy * dy) > (NEAR_DISTANCE + 40) * (NEAR_DISTANCE + 40);
+  }
+
+  // Убегаем В СТОРОНУ ОТ курсора (вектор от курсора к кнопке).
+  function flee(pointerX, pointerY) {
+    var now = Date.now();
+    if (now - lastMoveTs < 120) return; // лёгкий троттлинг, чтобы не дёргалось
+    lastMoveTs = now;
+
+    // Меняем текст ДО расчёта позиции: новая дразнилка может быть шире,
+    // и клампинг должен учитывать уже обновлённую ширину кнопки,
+    // иначе широкий текст вылезет за край экрана.
+    nextTease();
+
+    var c = currentCenter();
+    var dx = c.x - pointerX;
+    var dy = c.y - pointerY;
+    var dist = Math.sqrt(dx * dx + dy * dy) || 0.0001;
+
+    // Нормализованный вектор от курсора + шаг.
+    var step = 190 + Math.random() * 90;
+    var nx = dx / dist;
+    var ny = dy / dist;
+
+    var targetX = (c.x + nx * step) - btnW() / 2;
+    var targetY = (c.y + ny * step) - btnH() / 2;
+
+    var maxX = vw() - btnW() - MARGIN;
+    var maxY = vh() - btnH() - MARGIN;
+
+    // Если новая точка упирается в край или остаётся близко к курсору —
+    // ищем другую безопасную позицию.
+    var clampedX = clamp(targetX, MARGIN, Math.max(MARGIN, maxX));
+    var clampedY = clamp(targetY, MARGIN, Math.max(MARGIN, maxY));
+
+    var hitEdge = (clampedX !== targetX) || (clampedY !== targetY);
+
+    if (hitEdge || !isSafe(clampedX, clampedY, pointerX, pointerY)) {
+      var found = findSafeSpot(pointerX, pointerY);
+      clampedX = found.x;
+      clampedY = found.y;
+    }
+
+    setPosition(clampedX, clampedY, false);
+  }
+
+  // Перебираем набор точек по экрану и выбираем самую дальнюю от курсора.
+  function findSafeSpot(px, py) {
+    var maxX = vw() - btnW() - MARGIN;
+    var maxY = vh() - btnH() - MARGIN;
+    var candidates = [];
+    var cols = 5, rows = 5;
+    for (var i = 0; i < cols; i++) {
+      for (var j = 0; j < rows; j++) {
+        var x = MARGIN + (maxX - MARGIN) * (i / (cols - 1));
+        var y = MARGIN + (maxY - MARGIN) * (j / (rows - 1));
+        candidates.push({ x: x, y: y });
+      }
+    }
+    // Немного случайности, чтобы траектория не была предсказуемой.
+    candidates.sort(function () { return Math.random() - 0.5; });
+
+    var best = null, bestD = -1;
+    for (var k = 0; k < candidates.length; k++) {
+      var cx = candidates[k].x + btnW() / 2;
+      var cy = candidates[k].y + btnH() / 2;
+      var d = (cx - px) * (cx - px) + (cy - py) * (cy - py);
+      if (d > bestD) { bestD = d; best = candidates[k]; }
+    }
+    return best || { x: MARGIN, y: MARGIN };
+  }
+
+  // --- События ---
+
+  // Наведение прямо на кнопку.
+  noBtn.addEventListener("mouseover", function (e) {
+    flee(e.clientX, e.clientY);
+  });
+
+  // Курсор просто рядом — считаем расстояние на каждом mousemove.
+  document.addEventListener("mousemove", function (e) {
+    var c = currentCenter();
+    var dx = c.x - e.clientX;
+    var dy = c.y - e.clientY;
+    if ((dx * dx + dy * dy) < NEAR_DISTANCE * NEAR_DISTANCE) {
+      flee(e.clientX, e.clientY);
+    }
+  });
+
+  // Телефон: перепрыгиваем при попытке касания.
+  noBtn.addEventListener("touchstart", function (e) {
+    e.preventDefault();
+    var t = e.touches[0];
+    var px = t ? t.clientX : currentCenter().x;
+    var py = t ? t.clientY : currentCenter().y;
+    lastMoveTs = 0; // на тач реагируем сразу
+    flee(px, py);
+  }, { passive: false });
+
+  // На всякий случай — если по кнопке всё же кликнули, тоже убегаем.
+  noBtn.addEventListener("click", function (e) {
+    e.preventDefault();
+    flee(e.clientX || currentCenter().x, e.clientY || currentCenter().y);
+  });
+
+  // Держим кнопку в пределах экрана при ресайзе/повороте.
+  window.addEventListener("resize", function () {
+    var r = noBtn.getBoundingClientRect();
+    setPosition(r.left, r.top, true);
+  });
+
+  // Стартовая позиция после layout.
+  requestAnimationFrame(placeInitial);
+
+  // --- "Да" -> финальный экран ---
+  yesBtn.addEventListener("click", function () {
+    // Убираем "Нет" из DOM.
+    if (noBtn && noBtn.parentNode) noBtn.parentNode.removeChild(noBtn);
+    finalScreen.classList.add("show");
+    launchConfetti();
+  });
+
+  // --- Конфетти на чистом JS ---
+  function launchConfetti() {
+    var colors = ["#ffffff", "#ffd93d", "#ff6fae", "#6a5cff", "#54e0c7", "#ff4d94", "#a06bff"];
+    var total = 130;
+    for (var i = 0; i < total; i++) {
+      (function (idx) {
+        setTimeout(function () {
+          var piece = document.createElement("div");
+          piece.className = "confetti";
+          var size = 7 + Math.random() * 10;
+          var round = Math.random() > 0.5;
+          piece.style.width = size + "px";
+          piece.style.height = size + "px";
+          piece.style.left = (Math.random() * 100) + "vw";
+          piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+          piece.style.borderRadius = round ? "50%" : "3px";
+          piece.style.opacity = String(0.75 + Math.random() * 0.25);
+          var dur = 2.6 + Math.random() * 2.2;
+          piece.style.animation = "confettiFall " + dur + "s linear forwards";
+          finalScreen.appendChild(piece);
+          setTimeout(function () {
+            if (piece.parentNode) piece.parentNode.removeChild(piece);
+          }, dur * 1000 + 200);
+        }, idx * 22);
+      })(i);
+    }
+  }
+})();
+</script>
+</body>
+</html>
