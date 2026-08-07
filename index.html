@@ -628,11 +628,22 @@
 
     var MARGIN = 12, NEAR_DISTANCE = 90, lastMoveTs = 0;
 
-    var startRect = noBtn.getBoundingClientRect();
-    // Выносим "Нет" в body + fixed: blur карточки создаёт новый containing block
-    // и ломает координаты fixed-элемента, из-за чего он улетает за экран.
-    document.body.appendChild(noBtn);
-    noBtn.classList.add("runaway");
+    // Кнопку "Нет" НЕ трогаем при загрузке — она остаётся в карточке рядом с "Да"
+    // (аккуратная пара с отступом). В fixed-режим (в body) переводим только в момент
+    // первого убегания: иначе, как только "Нет" покидает ряд, "Да" перецентровывается
+    // и наезжает на зафиксированную "Нет" (кнопки "слипаются"). Плюс это по-прежнему
+    // чинит баг с координатами fixed (blur карточки создаёт новый containing block).
+    var promoted = false;
+    function promote() {
+      if (promoted) return;
+      var r = noBtn.getBoundingClientRect();   // текущее место в потоке — верные viewport-координаты
+      document.body.appendChild(noBtn);        // выносим в body -> containing block = viewport
+      noBtn.classList.add("runaway");
+      noBtn.style.left = r.left + "px";
+      noBtn.style.top = r.top + "px";
+      void noBtn.offsetWidth;                  // фиксируем стартовую точку, чтобы следующий сдвиг анимировался
+      promoted = true;
+    }
 
     function vw() { return window.innerWidth; }
     function vh() { return window.innerHeight; }
@@ -688,6 +699,7 @@
       var now = Date.now();
       if (now - lastMoveTs < 120) return;
       lastMoveTs = now;
+      promote();   // при первом убегании переводим кнопку в fixed прямо из текущей точки
       nextTease(); // текст меняем ДО расчёта: новая ширина учтётся в клампинге
       var c = currentCenter();
       var dx = c.x - px, dy = c.y - py, dist = Math.sqrt(dx * dx + dy * dy) || 0.0001;
@@ -719,10 +731,10 @@
       flee(e.clientX || currentCenter().x, e.clientY || currentCenter().y);
     });
     window.addEventListener("resize", function () {
+      if (!promoted) return; // пока не убежала — она в потоке, ничего не двигаем
       var r = noBtn.getBoundingClientRect();
       setPosition(r.left, r.top, true);
     });
-    requestAnimationFrame(function () { setPosition(startRect.left, startRect.top, true); });
 
     yesBtn.addEventListener("click", function () {
       if (noBtn && noBtn.parentNode) noBtn.parentNode.removeChild(noBtn);
