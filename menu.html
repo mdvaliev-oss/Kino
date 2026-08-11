@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="neon">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Меню приглашений 🎬</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; min-height: 100%; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    color: #fff;
+    background: linear-gradient(135deg, #1a0b2e 0%, #2d1b4e 35%, #4a1d5c 70%, #6d2360 100%);
+    background-size: 200% 200%;
+    animation: bgShift 14s ease infinite;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 18px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  @keyframes bgShift {
+    0%   { background-position: 0% 50%; }
+    50%  { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .glow {
+    position: fixed; border-radius: 50%; filter: blur(70px);
+    opacity: 0.5; z-index: 0; pointer-events: none;
+  }
+  .glow.g1 { width: 320px; height: 320px; background: #ff5fa2; top: -80px; left: -60px; }
+  .glow.g2 { width: 300px; height: 300px; background: #7b2ff7; bottom: -90px; right: -70px; }
+
+  .wrap { position: relative; z-index: 2; width: 100%; max-width: 760px; text-align: center; }
+
+  .logo { font-size: 56px; line-height: 1; display: inline-block;
+    animation: float 3.2s ease-in-out infinite; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.35)); }
+  @keyframes float {
+    0% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-12px) rotate(2deg); }
+    100% { transform: translateY(0) rotate(-2deg); }
+  }
+
+  h1 { margin-top: 18px; font-size: 30px; font-weight: 800; text-shadow: 0 2px 12px rgba(0,0,0,0.3); }
+  .lead { margin-top: 12px; font-size: 16px; color: rgba(255,255,255,0.8); line-height: 1.5; }
+
+  .cards { margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 620px) { .cards { grid-template-columns: 1fr; } }
+
+  .opt {
+    display: flex; flex-direction: column; align-items: center;
+    text-decoration: none; color: inherit;
+    background: rgba(255,255,255,0.09);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 24px;
+    padding: 30px 24px 26px;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.15);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .opt:hover { transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5); border-color: rgba(255,255,255,0.4); }
+  .opt:active { transform: translateY(-1px) scale(1.0); }
+
+  .opt .ico { font-size: 46px; line-height: 1; }
+  .opt h2 { margin-top: 14px; font-size: 21px; font-weight: 800; }
+  .opt p { margin-top: 10px; font-size: 14px; color: rgba(255,255,255,0.78); line-height: 1.45; }
+
+  .badge { margin-top: 16px; display: inline-block; font-size: 13px; font-weight: 800;
+    padding: 11px 22px; border-radius: 14px; }
+  .badge.pink { background: linear-gradient(135deg,#ff4d94,#ff7eb3); box-shadow: 0 10px 26px rgba(255,77,148,0.45); }
+  .badge.violet { background: linear-gradient(135deg,#7b2ff7,#b06bff); box-shadow: 0 10px 26px rgba(123,47,247,0.45); }
+
+  .foot { margin-top: 26px; font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.5; }
+</style>
+</head>
+<body>
+  <div class="glow g1"></div>
+  <div class="glow g2"></div>
+
+  <div class="wrap">
+    <div class="logo">🎬🍿</div>
+    <h1>Пригласи на свидание 💌</h1>
+    <p class="lead">Выбери версию, настрой текст и дизайн, скопируй ссылку и отправь. Тот, кто откроет ссылку, увидит только приглашение.</p>
+
+    <div class="cards">
+      <a class="opt" href="index.html">
+        <div class="ico">🙅‍♀️➡️</div>
+        <h2>Убегает «Нет»</h2>
+        <p>Классика: кнопку «Нет» поймать невозможно. Нажать реально только «Да» — и в финале праздник 🎉</p>
+        <span class="badge pink">Выбрать →</span>
+      </a>
+
+      <a class="opt" href="da.html">
+        <div class="ico">💖➡️</div>
+        <h2>Убегает «Да»</h2>
+        <p>Перевёртыш: заманчивая «Да» ускользает от курсора. Остаётся только «Нет» — а финал всё равно нежный 🥰</p>
+        <span class="badge violet">Выбрать →</span>
+      </a>
+    </div>
+
+    <p class="foot">Каждое приглашение — это отдельная ссылка, которую ты создаёшь в конструкторе. Отправляй именно её.</p>
+  </div>
+</body>
+</html>
