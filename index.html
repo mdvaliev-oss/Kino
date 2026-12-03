@@ -3,7 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Приглашение 🎬</title>
+<title>Приглашение 💌</title>
+<meta name="description" content="Приглашение на свидание с кнопкой, которую невозможно поймать.">
+<!-- Превью ссылки в мессенджерах. Одно на все приглашения: текст приглашения лежит в хэше,
+     а хэш мессенджеру не передаётся. -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Тебе приглашение 💌">
+<meta property="og:description" content="Открой — внутри один важный вопрос 👀">
+<meta property="og:image" content="https://poydyom-v-kino.vercel.app/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💌%3C/text%3E%3C/svg%3E">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -109,6 +120,15 @@
   }
   html.mode-invite, body.mode-invite { height: 100%; }
 
+  /* Меню (главная): две карточки по центру */
+  body.mode-menu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 18px;
+    overflow-x: hidden;
+  }
+
   /* В режиме конструктора страница обычная, со скроллом */
   body.mode-builder {
     display: block;
@@ -201,7 +221,8 @@
     box-shadow: 0 10px 28px var(--yes-shadow);
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
-  .btn-yes:hover { transform: scale(1.09); }
+  /* Увеличение при наведении — только когда «Да» можно нажать (версия «убегает Нет») */
+  html[data-ver="n"] .btn-yes:hover { transform: scale(1.09); }
   .btn-yes:active { transform: scale(1.02); }
 
   .btn-no {
@@ -212,14 +233,15 @@
     -webkit-backdrop-filter: blur(4px);
   }
 
-  .btn-no.runaway {
+  /* Убегающая кнопка (в одной версии это «Нет», в другой — «Да») */
+  .runaway {
     position: fixed;
     z-index: 50;
     margin: 0;
     transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1),
                 top 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
   }
+  .btn-no.runaway { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35); }
 
   /* ==== Финальный экран ==== */
   .final {
@@ -274,6 +296,37 @@
     overflow-wrap: break-word;
   }
 
+  /* Кнопка «Написать ответ» на финальном экране */
+  .reply-btn {
+    position: relative;
+    z-index: 95;
+    display: inline-block;
+    margin-top: 30px;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 800;
+    text-decoration: none;
+    padding: 15px 30px;
+    border-radius: 16px;
+    border: none;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.95);
+    color: #3b1145;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+    animation: fadeIn 0.7s ease 0.6s both;
+    transition: transform 0.2s ease;
+  }
+  .reply-btn:hover { transform: scale(1.05); }
+  .reply-btn:active { transform: scale(0.99); }
+  .reply-note {
+    position: relative;
+    z-index: 95;
+    margin-top: 12px;
+    min-height: 1.4em;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
   .confetti {
     position: fixed;
     top: -20px;
@@ -287,6 +340,38 @@
     100% { transform: translateY(110vh) rotate(720deg); opacity: 1; }
   }
 
+  /* ==== Меню ==== */
+  .menu { position: relative; z-index: 2; width: 100%; max-width: 760px; text-align: center; }
+  .menu .logo { font-size: 56px; line-height: 1; display: inline-block;
+    animation: float 3.2s ease-in-out infinite; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.35)); }
+  .menu h1 { margin-top: 18px; font-size: 30px; font-weight: 800; text-shadow: 0 2px 12px rgba(0,0,0,0.3); }
+  .menu .lead { margin-top: 12px; font-size: 16px; color: var(--subtext); line-height: 1.5; }
+  .menu .cards { margin-top: 30px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 620px) { .menu .cards { grid-template-columns: 1fr; } }
+  .opt {
+    display: flex; flex-direction: column; align-items: center;
+    text-decoration: none; color: inherit;
+    background: var(--card-bg);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid var(--card-border);
+    border-radius: 24px;
+    padding: 30px 24px 26px;
+    box-shadow: 0 18px 50px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.15);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .opt:hover { transform: translateY(-4px) scale(1.02);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5); border-color: rgba(255,255,255,0.4); }
+  .opt:active { transform: translateY(-1px) scale(1.0); }
+  .opt .ico { font-size: 46px; line-height: 1; }
+  .opt h2 { margin-top: 14px; font-size: 21px; font-weight: 800; }
+  .opt p { margin-top: 10px; font-size: 14px; color: var(--subtext); line-height: 1.45; }
+  .badge { margin-top: 16px; display: inline-block; font-size: 13px; font-weight: 800;
+    padding: 11px 22px; border-radius: 14px; }
+  .badge.pink { background: linear-gradient(135deg,#ff4d94,#ff7eb3); box-shadow: 0 10px 26px rgba(255,77,148,0.45); }
+  .badge.violet { background: linear-gradient(135deg,#7b2ff7,#b06bff); box-shadow: 0 10px 26px rgba(123,47,247,0.45); }
+  .menu .foot { margin-top: 26px; font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.5; }
+
   /* ==== Конструктор ==== */
   .builder {
     position: relative;
@@ -294,6 +379,9 @@
     max-width: 900px;
     margin: 0 auto;
   }
+  .back { display: inline-block; margin-bottom: 14px; font-size: 14px; font-weight: 700;
+    color: var(--subtext); text-decoration: none; }
+  .back:hover { color: var(--text); }
   .builder__head { text-align: center; margin-bottom: 22px; }
   .builder__head h1 { font-size: 28px; font-weight: 800; }
   .builder__head p { margin-top: 8px; color: var(--subtext); font-size: 15px; }
@@ -342,7 +430,22 @@
   .field textarea { resize: vertical; min-height: 76px; line-height: 1.4; }
   .field .row2 { display: flex; gap: 12px; }
   .field .row2 > div { flex: 1; }
-  .hint { font-size: 12px; color: var(--subtext); margin-top: 6px; }
+  .field input::placeholder { color: var(--subtext); opacity: 0.7; }
+  .hint { font-size: 12px; color: var(--subtext); margin-top: 6px; line-height: 1.4; }
+  .hint.warn { color: var(--text); font-weight: 700; }
+
+  /* Способ ответа */
+  .kinds { display: flex; flex-wrap: wrap; gap: 8px; }
+  .kind-chip {
+    flex: 1 1 calc(50% - 8px);
+    font-size: 13px;
+    padding: 11px 10px;
+    border-radius: 12px;
+    background: var(--no-bg);
+    border: 1px solid var(--no-border);
+    color: var(--no-text);
+  }
+  .kind-chip[aria-pressed="true"] { background: var(--yes-grad); border-color: transparent; color: #fff; }
 
   /* Выбор темы */
   .themes { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -433,11 +536,36 @@
   <div class="glow g1"></div>
   <div class="glow g2"></div>
 
-  <!-- ==== Приглашение (видно в режиме invite) ==== -->
+  <!-- ==== Меню (главная страница, когда в адресе нет хэша) ==== -->
+  <div class="menu hidden" id="menu">
+    <div class="logo">🎬🍿</div>
+    <h1>Пригласи на свидание 💌</h1>
+    <p class="lead">Выбери версию, настрой текст и дизайн и отправь ссылку. Тот, кто её откроет, увидит только приглашение.</p>
+
+    <div class="cards">
+      <a class="opt" href="#b=n">
+        <div class="ico">🙅‍♀️➡️</div>
+        <h2>Убегает «Нет»</h2>
+        <p>Классика: кнопку «Нет» поймать невозможно. Нажать реально только «Да» — и в финале праздник 🎉</p>
+        <span class="badge pink">Выбрать →</span>
+      </a>
+
+      <a class="opt" href="#b=y">
+        <div class="ico">💖➡️</div>
+        <h2>Убегает «Да»</h2>
+        <p>Перевёртыш: заманчивая «Да» ускользает от курсора. Остаётся только «Нет» — а финал всё равно нежный 🥰</p>
+        <span class="badge violet">Выбрать →</span>
+      </a>
+    </div>
+
+    <p class="foot">Каждое приглашение — это отдельная ссылка, которую ты создаёшь в конструкторе. Отправляй именно её.</p>
+  </div>
+
+  <!-- ==== Приглашение (когда в адресе есть #c=...) ==== -->
   <main class="card hidden" id="card">
     <div class="emojis" id="emojis">🎬🍿</div>
-    <h1 class="question" id="question">Ты пойдёшь со мной на фильм «Её личный ад»?</h1>
-    <p class="subtitle" id="subtitle">Выбери свой ответ 👇</p>
+    <h1 class="question" id="question"></h1>
+    <p class="subtitle" id="subtitle"></p>
     <div class="buttons">
       <button class="btn-yes" id="yesBtn">Да 💖</button>
       <button class="btn-no" id="noBtn">Нет</button>
@@ -446,15 +574,20 @@
 
   <section class="final" id="final">
     <div class="final-emoji" id="finalEmoji">🥰</div>
-    <h2 class="final-title" id="finalTitle">Ахахахаха 😄</h2>
-    <p class="final-sub" id="finalSub">В понедельник после работы 🍿</p>
+    <h2 class="final-title" id="finalTitle"></h2>
+    <p class="final-sub" id="finalSub"></p>
+    <!-- Одна из двух: ссылка в Telegram/WhatsApp или кнопка «в любой мессенджер» -->
+    <a class="reply-btn hidden" id="replyLink" target="_blank" rel="noopener">Написать ответ 💬</a>
+    <button class="reply-btn hidden" id="replyShare" type="button">Написать ответ 💬</button>
+    <p class="reply-note" id="replyNote" aria-live="polite"></p>
   </section>
 
-  <!-- ==== Конструктор (видно в режиме builder) ==== -->
+  <!-- ==== Конструктор (когда в адресе #b=n или #b=y) ==== -->
   <div class="builder hidden" id="builder">
     <div class="builder__head">
+      <a class="back" href="#">← Все версии</a>
       <h1>Конструктор приглашения 🎬</h1>
-      <p>Измени тексты и дизайн, затем скопируй ссылку и отправь её. Тот, кто откроет ссылку, увидит только приглашение — без этих настроек.</p>
+      <p id="b-lead"></p>
     </div>
 
     <div class="grid">
@@ -481,16 +614,16 @@
                 <input id="f-emojis" type="text" maxlength="12">
               </div>
               <div>
-                <label for="f-yes">Кнопка «Да»</label>
-                <input id="f-yes" type="text" maxlength="30">
+                <label for="f-btn" id="l-btn"></label>
+                <input id="f-btn" type="text" maxlength="30">
               </div>
             </div>
-            <div class="hint">Кнопку «Нет» поймать невозможно — она убегает 😏</div>
+            <div class="hint" id="h-btn"></div>
           </div>
         </div>
 
         <div class="panel">
-          <h2>Финальный экран (после «Да»)</h2>
+          <h2 id="h-final"></h2>
           <div class="field">
             <label for="f-finalEmoji">Эмодзи финала</label>
             <input id="f-finalEmoji" type="text" maxlength="12">
@@ -502,6 +635,29 @@
           <div class="field">
             <label for="f-finalSub">Подпись</label>
             <input id="f-finalSub" type="text" maxlength="120">
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Ответ тебе</h2>
+          <div class="field">
+            <label>Куда придёт ответ с финального экрана</label>
+            <div class="kinds" id="kinds">
+              <button type="button" class="kind-chip" data-kind="s" aria-pressed="true">Любой мессенджер</button>
+              <button type="button" class="kind-chip" data-kind="t" aria-pressed="false">Мой Telegram</button>
+              <button type="button" class="kind-chip" data-kind="w" aria-pressed="false">Мой WhatsApp</button>
+              <button type="button" class="kind-chip" data-kind="x" aria-pressed="false">Без кнопки</button>
+            </div>
+            <div class="hint" id="h-kind"></div>
+          </div>
+          <div class="field" id="fld-contact">
+            <label for="f-replyContact" id="l-contact"></label>
+            <input id="f-replyContact" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false">
+            <div class="hint" id="h-contact"></div>
+          </div>
+          <div class="field" id="fld-replyText">
+            <label for="f-replyText">Готовый текст ответа</label>
+            <input id="f-replyText" type="text" maxlength="120">
           </div>
         </div>
 
@@ -527,11 +683,12 @@
               <p class="subtitle" id="p-subtitle">Подпись…</p>
               <div class="buttons">
                 <button class="btn-yes" id="p-yes">Да 💖</button>
-                <button class="btn-no">Нет</button>
+                <button class="btn-no" id="p-no">Нет</button>
               </div>
             </div>
           </div>
           <div class="actions">
+            <button class="btn-primary hidden" id="btn-share">Поделиться 📤</button>
             <button class="btn-primary" id="btn-copy">Скопировать ссылку 🔗</button>
             <button class="btn-secondary" id="btn-preview">Открыть предпросмотр ↗</button>
           </div>
@@ -547,19 +704,89 @@
 (function () {
   "use strict";
 
-  // ==== Дефолты ====
-  var DEFAULTS = {
+  // ==== Версии приглашения ====
+  // n — убегает «Нет» (нажать можно только «Да»), y — убегает «Да» (нажать можно только «Нет»).
+  // teases — тексты на убегающей кнопке, первый из них стартовый.
+  var VERSIONS = {
+    n: {
+      teases: ["Нет", "Точно?", "Подумай ещё", "Уверена?", "Не-а 😏", "Попробуй поймать", "Ну пожалуйста", "Только «Да» 😌"],
+      defaults: {
+        btn: "Да 💖",
+        finalTitle: "Ахахахаха 😄",
+        finalSub: "В понедельник после работы 🍿",
+        replyText: "Да, иду! 🍿"
+      }
+    },
+    y: {
+      teases: ["Да 💖", "Поймай! 😏", "Не догонишь 🏃", "Попробуй ещё", "Хе-хе 😜", "Мимо!", "Almost 😌", "Только не сейчас"],
+      defaults: {
+        btn: "Нет",
+        finalTitle: "Знаю, ты хотела нажать «Да» 💕",
+        finalSub: "Жду тебя 🥰",
+        replyText: "Ладно, иду! 🥰"
+      }
+    }
+  };
+
+  // ВАЖНО: в ссылку попадают только поля, которые отличаются от значений по умолчанию.
+  // Поэтому менять эти значения нельзя — уже отправленные ссылки начнут показывать другой текст.
+  var COMMON_DEFAULTS = {
     emojis: "🎬🍿",
     question: "Ты пойдёшь со мной на фильм «Её личный ад»?",
     subtitle: "Выбери свой ответ 👇",
-    yes: "Да 💖",
     finalEmoji: "🥰",
-    finalTitle: "Ахахахаха 😄",
-    finalSub: "В понедельник после работы 🍿",
-    theme: "neon"
+    theme: "neon",
+    replyKind: "s",     // s — любой мессенджер, t — Telegram, w — WhatsApp, x — без кнопки ответа
+    replyContact: ""
+  };
+
+  // Короткие имена полей в ссылке
+  var SHORT = {
+    emojis: "e", question: "q", subtitle: "s", btn: "b",
+    finalEmoji: "fe", finalTitle: "ft", finalSub: "fs",
+    theme: "t", replyKind: "rk", replyContact: "rc", replyText: "rt"
   };
   var THEMES = ["neon", "romantic", "midnight", "sunset"];
-  var TEASES = ["Нет", "Точно?", "Подумай ещё", "Уверена?", "Не-а 😏", "Попробуй поймать", "Ну пожалуйста", "Только «Да» 😌"];
+  var REPLY_KINDS = ["s", "t", "w", "x"];
+  var MAX_LEN = 220;
+
+  function defaultsFor(ver) {
+    var cfg = { ver: ver }, k;
+    for (k in COMMON_DEFAULTS) cfg[k] = COMMON_DEFAULTS[k];
+    for (k in VERSIONS[ver].defaults) cfg[k] = VERSIONS[ver].defaults[k];
+    return cfg;
+  }
+
+  // ==== Контакт для ответа ====
+  function parseTelegram(v) {
+    v = String(v).trim()
+      .replace(/^https?:\/\/(t\.me|telegram\.me)\//i, "")
+      .replace(/^@/, "")
+      .replace(/[\/?#].*$/, "");
+    return /^[A-Za-z0-9_]{4,32}$/.test(v) ? v : "";
+  }
+  function parsePhone(v) {
+    v = String(v);
+    var hasPlus = /^\s*\+/.test(v);
+    var d = v.replace(/\D/g, "");
+    // Российский номер, набранный через 8: wa.me нужен международный формат
+    if (!hasPlus && d.length === 11 && d.charAt(0) === "8") d = "7" + d.slice(1);
+    return /^\d{7,15}$/.test(d) ? d : "";
+  }
+  function parseContact(kind, v) {
+    if (kind === "t") return parseTelegram(v);
+    if (kind === "w") return parsePhone(v);
+    return "";
+  }
+
+  // Приводим конфиг к допустимому виду (ссылка — чужие данные, им не доверяем)
+  function sanitize(cfg) {
+    if (THEMES.indexOf(cfg.theme) === -1) cfg.theme = "neon";
+    if (REPLY_KINDS.indexOf(cfg.replyKind) === -1) cfg.replyKind = "s";
+    cfg.replyContact = parseContact(cfg.replyKind, cfg.replyContact);
+    if ((cfg.replyKind === "t" || cfg.replyKind === "w") && !cfg.replyContact) cfg.replyKind = "s";
+    return cfg;
+  }
 
   // ==== Кодирование/декодирование конфига в хэше ====
   function b64urlEncode(str) {
@@ -571,84 +798,155 @@
     while (str.length % 4) str += "=";
     return decodeURIComponent(escape(atob(str)));
   }
-  function encodeConfig(cfg) { return b64urlEncode(JSON.stringify(cfg)); }
-  function decodeConfig(payload) {
+  function decodePayload(payload) {
     try {
       var obj = JSON.parse(b64urlDecode(payload));
       if (obj && typeof obj === "object") return obj;
-    } catch (e) { /* битый хэш — игнорируем */ }
-    return null;
+    } catch (e) { /* битый хэш — покажем приглашение по умолчанию */ }
+    return {};
   }
 
-  function readHashConfig() {
-    var h = location.hash || "";
-    var m = h.match(/^#c=(.+)$/);
-    if (!m) return null;
-    return decodeConfig(m[1]);
+  // В ссылку пишем только то, что отличается от значений по умолчанию
+  function encodeConfig(cfg) {
+    var d = defaultsFor(cfg.ver), out = {};
+    if (cfg.ver === "y") out.m = "y";
+    Object.keys(SHORT).forEach(function (k) {
+      if (cfg[k] !== d[k]) out[SHORT[k]] = cfg[k];
+    });
+    return b64urlEncode(JSON.stringify(out));
   }
 
-  // Собираем валидный конфиг: дефолты + пришедшие значения (только известные строковые поля).
-  function normalize(raw) {
-    var cfg = {};
-    Object.keys(DEFAULTS).forEach(function (k) { cfg[k] = DEFAULTS[k]; });
-    if (raw) {
-      Object.keys(DEFAULTS).forEach(function (k) {
-        if (typeof raw[k] === "string" && raw[k].length) cfg[k] = raw[k];
-      });
+  function pickString(v) {
+    return (typeof v === "string" && v.length) ? v.slice(0, MAX_LEN) : null;
+  }
+
+  // Новый формат: короткие имена полей, версия в поле m.
+  function fromPayload(raw) {
+    var cfg = defaultsFor(raw.m === "y" ? "y" : "n");
+    Object.keys(SHORT).forEach(function (k) {
+      var v = pickString(raw[SHORT[k]]);
+      if (v !== null) cfg[k] = v;
+    });
+    return sanitize(cfg);
+  }
+
+  // Старый формат (ссылки, созданные до объединения index.html и da.html): полные имена полей,
+  // версия определялась файлом. Кнопки ответа тогда не было — не добавляем её задним числом.
+  var LEGACY_KEYS = ["emojis", "question", "subtitle", "finalEmoji", "finalTitle", "finalSub", "theme"];
+  function isLegacy(raw) {
+    return LEGACY_KEYS.some(function (k) { return k in raw; }) || "yes" in raw || "no" in raw;
+  }
+  function fromLegacy(raw, ver) {
+    var cfg = defaultsFor(ver);
+    LEGACY_KEYS.forEach(function (k) {
+      var v = pickString(raw[k]);
+      if (v !== null) cfg[k] = v;
+    });
+    var b = pickString(raw[ver === "n" ? "yes" : "no"]);
+    if (b !== null) cfg.btn = b;
+    cfg.replyKind = "x";
+    return sanitize(cfg);
+  }
+
+  // ==== Роутинг по хэшу ====
+  //   (нет хэша)   — меню
+  //   #b=n | #b=y  — конструктор нужной версии
+  //   #c=<данные>  — приглашение
+  //   #da=<данные> — старая ссылка на da.html (сюда перенаправляет da.html)
+  function readRoute() {
+    var h = location.hash || "", m;
+    if ((m = h.match(/^#da=(.*)$/))) {
+      return { view: "invite", cfg: fromLegacy(decodePayload(m[1]), "y") };
     }
-    if (THEMES.indexOf(cfg.theme) === -1) cfg.theme = "neon";
-    return cfg;
+    if ((m = h.match(/^#c=(.*)$/))) {
+      var raw = decodePayload(m[1]);
+      return { view: "invite", cfg: isLegacy(raw) ? fromLegacy(raw, "n") : fromPayload(raw) };
+    }
+    if ((m = h.match(/^#b=([ny])$/))) {
+      return { view: "builder", cfg: defaultsFor(m[1]) };
+    }
+    return { view: "menu" };
   }
 
-  var parsed = readHashConfig();
-  var isInvite = parsed !== null;
+  function show(id) { document.getElementById(id).classList.remove("hidden"); }
+
+  function copyText(text, fallbackInput) {
+    function legacy() {
+      var el = fallbackInput, temp = false;
+      if (!el) {
+        el = document.createElement("textarea");
+        el.value = text;
+        el.setAttribute("readonly", "");
+        el.style.position = "fixed"; el.style.opacity = "0";
+        document.body.appendChild(el);
+        temp = true;
+      }
+      el.focus(); el.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      if (temp) document.body.removeChild(el);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(null, legacy);
+    }
+    legacy();
+    return Promise.resolve();
+  }
+
+  // ================= МЕНЮ =================
+  function runMenu() {
+    document.body.classList.add("mode-menu");
+    document.title = "Пригласи на свидание 💌";
+    show("menu");
+  }
 
   // ================= РЕЖИМ ПРИГЛАШЕНИЯ =================
   function runInvite(cfg) {
+    var version = VERSIONS[cfg.ver];
     document.documentElement.setAttribute("data-theme", cfg.theme);
+    document.documentElement.setAttribute("data-ver", cfg.ver);
     document.documentElement.classList.add("mode-invite");
     document.body.classList.add("mode-invite");
-    document.getElementById("builder").classList.add("hidden");
-    document.getElementById("card").classList.remove("hidden");
+    show("card");
 
-    var card = document.getElementById("card");
     document.getElementById("emojis").textContent = cfg.emojis;
     document.getElementById("question").textContent = cfg.question;
     document.getElementById("subtitle").textContent = cfg.subtitle;
-    var yesBtn = document.getElementById("yesBtn");
-    yesBtn.textContent = cfg.yes;
     document.getElementById("finalEmoji").textContent = cfg.finalEmoji;
     document.getElementById("finalTitle").textContent = cfg.finalTitle;
     document.getElementById("finalSub").textContent = cfg.finalSub;
     document.title = cfg.question;
 
-    var noBtn = document.getElementById("noBtn");
+    var yesBtn = document.getElementById("yesBtn"), noBtn = document.getElementById("noBtn");
+    var runBtn = cfg.ver === "n" ? noBtn : yesBtn;    // убегает
+    var clickBtn = cfg.ver === "n" ? yesBtn : noBtn;  // единственная нажимаемая
+    runBtn.textContent = version.teases[0];
+    clickBtn.textContent = cfg.btn;
+
     var finalScreen = document.getElementById("final");
     var teaseIndex = 0;
-
     var MARGIN = 12, NEAR_DISTANCE = 90, lastMoveTs = 0;
 
-    // Кнопку "Нет" НЕ трогаем при загрузке — она остаётся в карточке рядом с "Да"
+    // Убегающую кнопку НЕ трогаем при загрузке — она остаётся в карточке рядом со второй
     // (аккуратная пара с отступом). В fixed-режим (в body) переводим только в момент
-    // первого убегания: иначе, как только "Нет" покидает ряд, "Да" перецентровывается
-    // и наезжает на зафиксированную "Нет" (кнопки "слипаются"). Плюс это по-прежнему
-    // чинит баг с координатами fixed (blur карточки создаёт новый containing block).
+    // первого убегания: иначе, как только она покидает ряд, вторая кнопка перецентровывается
+    // и наезжает на зафиксированную (кнопки "слипаются"). Плюс это чинит баг с координатами
+    // fixed (blur карточки создаёт новый containing block).
     var promoted = false;
     function promote() {
       if (promoted) return;
-      var r = noBtn.getBoundingClientRect();   // текущее место в потоке — верные viewport-координаты
-      document.body.appendChild(noBtn);        // выносим в body -> containing block = viewport
-      noBtn.classList.add("runaway");
-      noBtn.style.left = r.left + "px";
-      noBtn.style.top = r.top + "px";
-      void noBtn.offsetWidth;                  // фиксируем стартовую точку, чтобы следующий сдвиг анимировался
+      var r = runBtn.getBoundingClientRect();   // текущее место в потоке — верные viewport-координаты
+      document.body.appendChild(runBtn);        // выносим в body -> containing block = viewport
+      runBtn.classList.add("runaway");
+      runBtn.style.left = r.left + "px";
+      runBtn.style.top = r.top + "px";
+      void runBtn.offsetWidth;                  // фиксируем стартовую точку, чтобы следующий сдвиг анимировался
       promoted = true;
     }
 
     function vw() { return window.innerWidth; }
     function vh() { return window.innerHeight; }
-    function btnW() { return noBtn.offsetWidth; }
-    function btnH() { return noBtn.offsetHeight; }
+    function btnW() { return runBtn.offsetWidth; }
+    function btnH() { return runBtn.offsetHeight; }
     function clamp(v, mn, mx) { return Math.max(mn, Math.min(mx, v)); }
 
     function setPosition(x, y, instant) {
@@ -656,22 +954,22 @@
       x = clamp(x, MARGIN, Math.max(MARGIN, maxX));
       y = clamp(y, MARGIN, Math.max(MARGIN, maxY));
       if (instant) {
-        noBtn.style.transition = "none";
-        noBtn.style.left = x + "px"; noBtn.style.top = y + "px";
+        runBtn.style.transition = "none";
+        runBtn.style.left = x + "px"; runBtn.style.top = y + "px";
         requestAnimationFrame(function () {
-          requestAnimationFrame(function () { noBtn.style.transition = ""; });
+          requestAnimationFrame(function () { runBtn.style.transition = ""; });
         });
       } else {
-        noBtn.style.left = x + "px"; noBtn.style.top = y + "px";
+        runBtn.style.left = x + "px"; runBtn.style.top = y + "px";
       }
     }
     function currentCenter() {
-      var r = noBtn.getBoundingClientRect();
+      var r = runBtn.getBoundingClientRect();
       return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
     }
     function nextTease() {
-      teaseIndex = (teaseIndex + 1) % TEASES.length;
-      noBtn.textContent = TEASES[teaseIndex];
+      teaseIndex = (teaseIndex + 1) % version.teases.length;
+      runBtn.textContent = version.teases[teaseIndex];
     }
     function isSafe(x, y, px, py) {
       var cx = x + btnW() / 2, cy = y + btnH() / 2, dx = cx - px, dy = cy - py;
@@ -715,32 +1013,69 @@
       setPosition(cx, cy, false);
     }
 
-    noBtn.addEventListener("mouseover", function (e) { flee(e.clientX, e.clientY); });
+    runBtn.addEventListener("mouseover", function (e) { flee(e.clientX, e.clientY); });
     document.addEventListener("mousemove", function (e) {
+      if (!runBtn.parentNode) return; // после финала кнопки уже нет
       var c = currentCenter(), dx = c.x - e.clientX, dy = c.y - e.clientY;
       if ((dx * dx + dy * dy) < NEAR_DISTANCE * NEAR_DISTANCE) flee(e.clientX, e.clientY);
     });
-    noBtn.addEventListener("touchstart", function (e) {
+    runBtn.addEventListener("touchstart", function (e) {
       e.preventDefault();
       var t = e.touches[0];
       lastMoveTs = 0;
       flee(t ? t.clientX : currentCenter().x, t ? t.clientY : currentCenter().y);
     }, { passive: false });
-    noBtn.addEventListener("click", function (e) {
+    runBtn.addEventListener("click", function (e) {
       e.preventDefault();
       flee(e.clientX || currentCenter().x, e.clientY || currentCenter().y);
     });
     window.addEventListener("resize", function () {
-      if (!promoted) return; // пока не убежала — она в потоке, ничего не двигаем
-      var r = noBtn.getBoundingClientRect();
+      if (!promoted || !runBtn.parentNode) return; // пока не убежала — она в потоке, ничего не двигаем
+      var r = runBtn.getBoundingClientRect();
       setPosition(r.left, r.top, true);
     });
 
-    yesBtn.addEventListener("click", function () {
-      if (noBtn && noBtn.parentNode) noBtn.parentNode.removeChild(noBtn);
+    clickBtn.addEventListener("click", function () {
+      if (runBtn.parentNode) runBtn.parentNode.removeChild(runBtn);
       finalScreen.classList.add("show");
       launchConfetti(finalScreen);
     });
+
+    setupReply(cfg);
+  }
+
+  // Кнопка «Написать ответ» на финальном экране: ответ уходит отправителю в мессенджер.
+  function setupReply(cfg) {
+    if (cfg.replyKind === "x") return;
+    var text = cfg.replyText;
+    var note = document.getElementById("replyNote");
+
+    if (cfg.replyKind === "t" || cfg.replyKind === "w") {
+      var link = document.getElementById("replyLink");
+      var base = cfg.replyKind === "t" ? "https://t.me/" : "https://wa.me/";
+      link.href = base + cfg.replyContact + "?text=" + encodeURIComponent(text);
+      link.classList.remove("hidden");
+      return;
+    }
+
+    // Контакт не указан: открываем системное «Поделиться», чтобы выбрать чат самому.
+    // Там, где его нет (часть браузеров на компьютере), копируем текст ответа.
+    var btn = document.getElementById("replyShare");
+    function copyFallback() {
+      copyText(text).then(function () {
+        note.textContent = "Ответ скопирован — вставь его в чат 💬";
+      });
+    }
+    btn.addEventListener("click", function () {
+      if (navigator.share) {
+        navigator.share({ text: text }).catch(function (err) {
+          if (!err || err.name !== "AbortError") copyFallback();
+        });
+      } else {
+        copyFallback();
+      }
+    });
+    btn.classList.remove("hidden");
   }
 
   function launchConfetti(host) {
@@ -766,20 +1101,52 @@
   }
 
   // ================= РЕЖИМ КОНСТРУКТОРА =================
-  function runBuilder(cfg) {
-    document.documentElement.setAttribute("data-theme", cfg.theme);
-    document.body.classList.add("mode-builder");
-    document.getElementById("card").classList.add("hidden");
-    document.getElementById("builder").classList.remove("hidden");
+  var BUILDER_TEXT = {
+    n: {
+      lead: "Измени тексты и дизайн, затем отправь ссылку. Тот, кто её откроет, увидит только приглашение — без этих настроек.",
+      btnLabel: "Кнопка «Да»",
+      btnHint: "Кнопку «Нет» поймать невозможно — она убегает 😏",
+      finalHead: "Финальный экран (после «Да»)"
+    },
+    y: {
+      lead: "Версия-перевёртыш: убегает кнопка «Да» 😏 Измени тексты и дизайн, затем отправь ссылку. Тот, кто её откроет, увидит только приглашение — без этих настроек.",
+      btnLabel: "Кнопка «Нет»",
+      btnHint: "Кнопку «Да» поймать невозможно — она убегает 😏 Нажать реально только «Нет».",
+      finalHead: "Финальный экран (после «Нет»)"
+    }
+  };
+  var KIND_TEXT = {
+    s: { hint: "На финальном экране появится кнопка «Написать ответ»: откроется список чатов, останется выбрать тебя и отправить." },
+    t: { hint: "Кнопка «Написать ответ» откроет чат с тобой в Telegram, текст уже будет набран.",
+         label: "Твой ник в Telegram", placeholder: "@username", bad: "Проверь ник: латинские буквы, цифры и «_», от 4 символов." },
+    w: { hint: "Кнопка «Написать ответ» откроет чат с тобой в WhatsApp, текст уже будет набран.",
+         label: "Твой номер WhatsApp", placeholder: "+7 999 123-45-67", bad: "Проверь номер: нужен полный, с кодом страны." },
+    x: { hint: "Финальный экран будет без кнопки ответа." }
+  };
 
+  function runBuilder(cfg) {
+    var ver = cfg.ver, t = BUILDER_TEXT[ver], defaults = defaultsFor(ver);
+    document.documentElement.setAttribute("data-theme", cfg.theme);
+    document.documentElement.setAttribute("data-ver", ver);
+    document.body.classList.add("mode-builder");
+    document.title = "Конструктор приглашения 🎬";
+    show("builder");
+
+    document.getElementById("b-lead").textContent = t.lead;
+    document.getElementById("l-btn").textContent = t.btnLabel;
+    document.getElementById("h-btn").textContent = t.btnHint;
+    document.getElementById("h-final").textContent = t.finalHead;
+
+    // Текстовые поля, которые попадают в конфиг как есть
     var els = {
       question: document.getElementById("f-question"),
       subtitle: document.getElementById("f-subtitle"),
       emojis: document.getElementById("f-emojis"),
-      yes: document.getElementById("f-yes"),
+      btn: document.getElementById("f-btn"),
       finalEmoji: document.getElementById("f-finalEmoji"),
       finalTitle: document.getElementById("f-finalTitle"),
-      finalSub: document.getElementById("f-finalSub")
+      finalSub: document.getElementById("f-finalSub"),
+      replyText: document.getElementById("f-replyText")
     };
     Object.keys(els).forEach(function (k) { els[k].value = cfg[k]; });
 
@@ -787,20 +1154,25 @@
       emojis: document.getElementById("p-emojis"),
       question: document.getElementById("p-question"),
       subtitle: document.getElementById("p-subtitle"),
-      yes: document.getElementById("p-yes")
+      run: document.getElementById(ver === "n" ? "p-no" : "p-yes"),
+      click: document.getElementById(ver === "n" ? "p-yes" : "p-no")
     };
+    pv.run.textContent = VERSIONS[ver].teases[0];
 
-    var current = { theme: cfg.theme };
+    var contactEl = document.getElementById("f-replyContact");
+    var contactHint = document.getElementById("h-contact");
+    var current = { theme: cfg.theme, replyKind: cfg.replyKind };
 
     function collect() {
-      var out = {};
-      Object.keys(DEFAULTS).forEach(function (k) { out[k] = DEFAULTS[k]; });
+      var out = defaultsFor(ver);
       Object.keys(els).forEach(function (k) {
         var v = els[k].value.trim();
         if (v.length) out[k] = v;
       });
       out.theme = current.theme;
-      return out;
+      out.replyKind = current.replyKind;
+      out.replyContact = contactEl.value;
+      return sanitize(out); // без корректного контакта кнопка ответа станет «любой мессенджер»
     }
 
     function refreshPreview() {
@@ -808,14 +1180,24 @@
       pv.emojis.textContent = c.emojis;
       pv.question.textContent = c.question;
       pv.subtitle.textContent = c.subtitle;
-      pv.yes.textContent = c.yes;
+      pv.click.textContent = c.btn;
       document.documentElement.setAttribute("data-theme", c.theme);
+      refreshContactHint();
       hideLink();
     }
 
-    Object.keys(els).forEach(function (k) {
-      els[k].addEventListener("input", refreshPreview);
-    });
+    function refreshContactHint() {
+      var kt = KIND_TEXT[current.replyKind];
+      if (!kt.label) return;
+      var typed = contactEl.value.trim().length > 0;
+      var bad = typed && !parseContact(current.replyKind, contactEl.value);
+      contactHint.textContent = bad ? kt.bad
+        : "Контакт попадёт в ссылку — его увидит тот, кому ты её отправишь.";
+      contactHint.classList.toggle("warn", bad);
+    }
+
+    Object.keys(els).forEach(function (k) { els[k].addEventListener("input", refreshPreview); });
+    contactEl.addEventListener("input", refreshPreview);
 
     // Выбор темы
     var chips = document.querySelectorAll(".theme-chip");
@@ -830,14 +1212,41 @@
       chip.setAttribute("aria-pressed", chip.getAttribute("data-theme") === current.theme ? "true" : "false");
     });
 
+    // Способ ответа
+    var kindChips = document.querySelectorAll(".kind-chip");
+    function applyKind() {
+      var kind = current.replyKind, kt = KIND_TEXT[kind];
+      Array.prototype.forEach.call(kindChips, function (c) {
+        c.setAttribute("aria-pressed", c.getAttribute("data-kind") === kind ? "true" : "false");
+      });
+      document.getElementById("h-kind").textContent = kt.hint;
+      document.getElementById("fld-contact").classList.toggle("hidden", !kt.label);
+      document.getElementById("fld-replyText").classList.toggle("hidden", kind === "x");
+      if (kt.label) {
+        document.getElementById("l-contact").textContent = kt.label;
+        contactEl.placeholder = kt.placeholder;
+        contactEl.inputMode = kind === "w" ? "tel" : "text";
+      }
+    }
+    Array.prototype.forEach.call(kindChips, function (chip) {
+      chip.addEventListener("click", function () {
+        var kind = chip.getAttribute("data-kind");
+        if (kind !== current.replyKind) contactEl.value = ""; // ник и номер — разные вещи
+        current.replyKind = kind;
+        applyKind();
+        refreshPreview();
+      });
+    });
+    applyKind();
+
     function buildLink() {
-      var payload = encodeConfig(collect());
-      return location.origin + location.pathname + "#c=" + payload;
+      return location.href.split("#")[0] + "#c=" + encodeConfig(collect());
     }
 
     var linkbox = document.getElementById("linkbox");
     var linkInput = document.getElementById("link-input");
     var copyBtn = document.getElementById("btn-copy");
+    var shareBtn = document.getElementById("btn-share");
 
     function hideLink() { linkbox.classList.remove("show"); }
 
@@ -845,20 +1254,21 @@
       var url = buildLink();
       linkInput.value = url;
       linkbox.classList.add("show");
-      var done = function () {
+      copyText(url, linkInput).then(function () {
         copyBtn.textContent = "Скопировано ✓";
         setTimeout(function () { copyBtn.textContent = "Скопировать ссылку 🔗"; }, 1800);
-      };
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url).then(done, function () {
-          linkInput.focus(); linkInput.select(); done();
-        });
-      } else {
-        linkInput.focus(); linkInput.select();
-        try { document.execCommand("copy"); } catch (e) {}
-        done();
-      }
+      });
     });
+
+    // Системное «Поделиться» (в основном телефоны): ссылка сразу уходит в нужный чат.
+    if (navigator.share) {
+      shareBtn.classList.remove("hidden");
+      copyBtn.className = "btn-secondary"; // главная кнопка теперь «Поделиться»
+      shareBtn.addEventListener("click", function () {
+        navigator.share({ text: "У меня к тебе вопрос 💌", url: buildLink() })
+          .catch(function () { /* закрыли окно — ничего не делаем */ });
+      });
+    }
 
     document.getElementById("btn-preview").addEventListener("click", function () {
       window.open(buildLink(), "_blank");
@@ -867,10 +1277,15 @@
     refreshPreview();
   }
 
-  // ==== Роутинг ====
-  var cfg = normalize(parsed);
-  if (isInvite) runInvite(cfg);
-  else runBuilder(cfg);
+  // ==== Запуск ====
+  var route = readRoute();
+  if (route.view === "invite") runInvite(route.cfg);
+  else if (route.view === "builder") runBuilder(route.cfg);
+  else runMenu();
+
+  // Переходы между экранами меняют только хэш — перечитываем страницу в новом режиме.
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  window.addEventListener("hashchange", function () { location.reload(); });
 })();
 </script>
 </body>
